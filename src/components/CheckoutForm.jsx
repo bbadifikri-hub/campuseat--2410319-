@@ -13,8 +13,12 @@ function validate(values) {
   return errors
 }
 
-function CheckoutForm({ onPlaceOrder }) {
-  const [values, setValues] = useState({ name: '', mahallah: '', pickupTime: '' })
+function CheckoutForm({ onPlaceOrder, defaultValue = '' }) {
+  const [values, setValues] = useState({
+    name: defaultValue,
+    mahallah: '',
+    pickupTime: '',
+  })
   const [errors, setErrors] = useState({})
 
   function handleChange(e) {

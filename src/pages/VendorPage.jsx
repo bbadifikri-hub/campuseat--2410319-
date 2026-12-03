@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
-import { useVendors } from '../hooks/useVendors.js'
+import { useVendor} from '../hooks/useVendor.js'
 import { useCart } from '../hooks/useCart.js'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed.js'
 import MenuItemCard from '../components/MenuItemCard.jsx'
@@ -10,7 +10,7 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 export default function VendorPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { vendors, loading, error } = useVendors()
+  const { vendor, menu, loading, error } = useVendor(id)
   const { addToCart } = useCart()
   const { addRecent } = useRecentlyViewed()
 
@@ -20,7 +20,6 @@ export default function VendorPage() {
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
 
-  const vendor = vendors.find((v) => v.id === id)
 
   if (!vendor) {
     return (
@@ -31,7 +30,7 @@ export default function VendorPage() {
     )
   }
 
-  const filteredMenu = vendor.menu.filter((item) => {
+  const filteredMenu = menu.filter((item) => {
     const matchSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase())
     const matchCategory = activeCategory === 'All' || item.category === activeCategory
     return matchSearch && matchCategory
@@ -82,6 +81,7 @@ export default function VendorPage() {
                     qty: 1,
                     vendorId: vendor.id,
                     vendorName: vendor.name,
+                    vendorOwnerUid: vendor.ownerUid, // TAMBAH lab 7
                   })
                 }
               />

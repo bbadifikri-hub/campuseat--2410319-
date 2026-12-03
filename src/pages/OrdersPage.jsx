@@ -1,10 +1,15 @@
-import { useCart } from '../hooks/useCart.js'
 import { Link } from 'react-router'
+import { useMyOrders } from '../hooks/useMyOrders.js'
+import OrderStatus from '../components/OrderStatus.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 export default function OrdersPage() {
-  const { orders } = useCart()
+  const { orders, loading, error } = useMyOrders()
 
-  if (!orders || orders.length === 0) {
+  if (loading) return <Loading />
+  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+
+  if (orders.length === 0) {
     return (
       <div className="card" style={{ textAlign: 'center', marginTop: '20px', padding: '40px' }}>
         <h2>No orders yet</h2>
@@ -24,39 +29,34 @@ export default function OrdersPage() {
         {orders.map((order) => (
           <div key={order.id} className="card" style={{ padding: '20px', backgroundColor: 'white', borderRadius: '10px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', border: '1px solid #ddd' }}>
             
-            {/* Header Order */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eee', paddingBottom: '15px', marginBottom: '15px' }}>
               <div>
                 <h3 style={{ margin: 0, color: '#2a9d8f' }}>Order {order.id}</h3>
                 <p className="muted" style={{ margin: '5px 0 0 0', fontSize: '14px' }}>
-                  {new Date(order.createdAt).toLocaleString('en-MY')}
+                  {/* Guna .toDate() sebab Firestore Timestamp, dan handle null */}
+                  {order.createdAt ? order.createdAt.toDate().toLocaleString('en-MY') : 'just now'}
                 </p>
               </div>
-              <div style={{ backgroundColor: '#d4edda', color: '#155724', padding: '5px 15px', borderRadius: '20px', fontWeight: 'bold', fontSize: '14px' }}>
-                Placed
-              </div>
+              <OrderStatus status={order.status} />
             </div>
 
-            {/* Senarai Item */}
             <div style={{ marginBottom: '15px' }}>
               <h4 style={{ margin: '0 0 10px 0', fontSize: '16px', color: '#333' }}>Items:</h4>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {order.items.map((item) => (
-                  <li key={item.id} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', color: '#555' }}>
+                {order.items.map((item, idx) => (
+                  <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', color: '#555' }}>
                     <span>
-                      <strong style={{ color: '#333' }}>{item.qty || 1}x</strong> {item.name} 
-                      {item.vendorName && <span style={{ fontSize: '12px', color: '#888' }}> ({item.vendorName})</span>}
+                      <strong style={{ color: '#333' }}>{item.qty}x</strong> {item.name} 
                     </span>
-                    <span>RM {(item.price * (item.qty || 1)).toFixed(2)}</span>
+                    <span>RM {(item.price * item.qty).toFixed(2)}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Footer Order */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid #eee', paddingTop: '15px' }}>
               <div style={{ fontSize: '14px', color: '#555' }}>
-                <p style={{ margin: '0 0 5px 0' }}><strong>Name:</strong> {order.name}</p>
+                <p style={{ margin: '0 0 5px 0' }}><strong>Name:</strong> {order.studentName}</p>
                 <p style={{ margin: '0 0 5px 0' }}><strong>Mahallah:</strong> {order.mahallah}</p>
                 <p style={{ margin: 0 }}><strong>Pickup Time:</strong> {order.pickupTime}</p>
               </div>
@@ -65,6 +65,7 @@ export default function OrdersPage() {
               </h3>
             </div>
 
+            {/* TODO 5: Butang Cancel & Change Time akan masuk sini lepas awak buat OrderActions */}
           </div>
         ))}
       </div>

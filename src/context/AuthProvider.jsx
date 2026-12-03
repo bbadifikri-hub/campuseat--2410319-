@@ -10,18 +10,49 @@ import {
 } from 'firebase/auth'
 import { auth } from '../firebase.js' // Pastikan path betul
 import { AuthContext } from './auth-context.js'
+import { ensureUserProfile, subscribeToProfile } from '../services/users.js'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true) // true until Firebase answers
-
-  // Dengar status login (macam useEffect awak dulu, tapi ni guna Firebase)
+  const [profile, setProfile] = useState(null) // todo B1
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    let stopProfile= () => {}
+    let profileGeneration = 0
+    let active = true
+
+    const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      const generation = ++profileGeneration
+      stopProfile() // stop previous listener
       setUser(firebaseUser)
-      setLoading(false)
+      if (!firebaseUser) {setProfile(null);setLoading(false); return}
+      setLoading(true)
+      try {
+        await ensureUserProfile(firebaseUser)
+      } catch (error) {
+        console.error(error)
+      }
+      if (!active || generation !== profileGeneration) return
+      stopProfile = subscribeToProfile(
+  firebaseUser.uid,
+  (p) => {
+    console.log("Profile dijumpai:", p) 
+    setProfile(p); 
+    setLoading(false)
+  },
+  (err) => {
+    console.error("RALAT BACA PROFILE:", err) // <--- TAMBAH INI
+    setLoading(false)
+  },
+)
+      
     })
-    return unsubscribe // cleanup: stop listening
+    return () => {
+      active = false
+      ++profileGeneration
+      stopAuth()
+      stopProfile()
+    }
   }, [])
 
   // Fungsi Register
@@ -44,7 +75,10 @@ export function AuthProvider({ children }) {
     return signOut(auth)
   }
 
-  const value = { user, loading, register, login, loginWithGoogle, logout }
+  const role = profile?.role ?? null
+  const value = {
+    user,profile, role, loading, register, login, loginWithGoogle, logout
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

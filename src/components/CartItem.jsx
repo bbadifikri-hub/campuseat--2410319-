@@ -1,9 +1,10 @@
 function CartItem({ line, onChangeQty, onRemove }) {
-  // Ambil item dan qty dari 'line'
-  const { item, qty = 1 } = line || {};
+  // Ambil item dan qty dari 'line' (flat)
+  const { id, name, price, qty = 1 } = line || {};
 
-  // Keselamatan tambahan kalau item undefined
-  if (!item) return null;
+  if (!id) return null;
+  
+  const unitPrice = Number(price) || 0;
 
   return (
     <li 
@@ -19,10 +20,10 @@ function CartItem({ line, onChangeQty, onRemove }) {
       {/* Nama & Harga Satuan */}
       <div style={{ flex: 1 }}>
         <p className="cart-name" style={{ margin: 0, fontWeight: 'bold' }}>
-          {item.name}
+          {name} {/* <--- Guna name, bukan item.name */}
         </p>
         <p className="muted" style={{ margin: 0, fontSize: '14px', color: '#666' }}>
-          RM {item.price.toFixed(2)} each
+          RM {unitPrice.toFixed(2)} each
         </p>
       </div>
       
@@ -33,7 +34,7 @@ function CartItem({ line, onChangeQty, onRemove }) {
       >
         <button 
           type="button" 
-          onClick={() => onChangeQty(item.id, qty - 1)} // Kurang 1
+          onClick={() => onChangeQty(id, qty - 1)} // <--- Guna id
           style={{ padding: '5px 10px', cursor: 'pointer', fontWeight: 'bold' }}
         >
           −
@@ -45,7 +46,7 @@ function CartItem({ line, onChangeQty, onRemove }) {
         
         <button 
           type="button" 
-          onClick={() => onChangeQty(item.id, qty + 1)} // Tambah 1
+          onClick={() => onChangeQty(id, qty + 1)} // <--- Guna id
           style={{ padding: '5px 10px', cursor: 'pointer', fontWeight: 'bold' }}
         >
           +
@@ -57,14 +58,14 @@ function CartItem({ line, onChangeQty, onRemove }) {
         className="line-total" 
         style={{ margin: 0, fontWeight: 'bold', width: '90px', textAlign: 'right' }}
       >
-        RM {(item.price * qty).toFixed(2)}
+        RM {(unitPrice * qty).toFixed(2)}
       </p>
       
       {/* Butang Remove */}
       <button 
         type="button" 
         className="link danger" 
-        onClick={() => onRemove(item.id)}
+        onClick={() => onRemove(id)} // <--- Guna id
         style={{ marginLeft: '20px', background: 'none', border: 'none', color: '#e63946', cursor: 'pointer', fontWeight: 'bold' }}
       >
         Remove

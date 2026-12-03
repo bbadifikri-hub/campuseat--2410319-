@@ -27,3 +27,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help building the "recently viewed" personal feature (digit 9) with useLocalStorage and showing it on the home page
 - What I kept, changed or rejected, and why: kept the hook + localStorage approach; changed the dedupe logic to use filter + slice so the list stays max 5 with newest first
 - One thing the AI got wrong and how I fixed it: AI first suggested storing the list with useState only, which would lose the data on refresh — I switched to useLocalStorage and tested by refreshing the page
+
+## Week 5
+- Tool(s): DeepSeek
+- What I asked for: help me identify my error
+- What I kept, changed or rejected, and why: I kept AuthProvider.jsx ( TODO 1,2,3 & 4)
+- One thing the AI got wrong and how I fixed it: AI said cart shape was mismatch, but originaly cartpage already bridge wrapper.

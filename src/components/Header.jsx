@@ -4,8 +4,10 @@ import { NavLink, useNavigate } from 'react-router'
 
 export function Header() {
   const { count } = useCart()
-  const { user, logout } = useAuth()
+  // tambah role untuk dapatkan role pengguna
+  const { user, logout, role } = useAuth() 
   const navigate = useNavigate()
+  
 
   async function handleLogout() {
     // Padam recently viewed user ini SEBELUM logout
@@ -31,6 +33,10 @@ export function Header() {
         ) : (
           <NavLink to="/login">Log in</NavLink>
         )}
+        {/* TODO 2: tunjuk link dashboard/admin/become-vendor ikut role */}
+        {role === 'vendor' && <NavLink to="/dashboard">Dashboard</NavLink>}
+        {role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
+        {role === 'user' && <NavLink to="/become-vendor">Become Vendor</NavLink>}
       </nav>
     </header>
   )

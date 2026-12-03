@@ -1,28 +1,21 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
+import { subscribeToVendors } from '../services/vendors.js'
 
 export function useVendors() {
   const [vendors, setVendors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await fetch('/api/vendors.json')
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = await res.json()
-      setVendors(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    load()
-  }, [load])
+    setLoading(true)
+    setError(null)
+    const unsubscribe = subscribeToVendors(
+      (data) => { setVendors(data); setLoading(false) },
+      (err) => { setError(err.message); setLoading(false) },
+    )
+    return unsubscribe
+  }, [reloadKey])
 
-  return { vendors, loading, error, reload: load }
+  return { vendors, loading, error, reload: () => setReloadKey((k) => k + 1) }
 }

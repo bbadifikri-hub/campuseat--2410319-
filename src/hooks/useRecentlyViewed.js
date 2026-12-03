@@ -1,36 +1,55 @@
-import { useLocalStorage } from './useLocalStorage.js'
+import { useEffect, useState } from 'react'
+import { subscribeToRecent, addRecentToFirestore } from '../services/vendors.js'
 import { useAuth } from './useAuth.js'
-
-const MAX_ITEMS = 5
 
 export function useRecentlyViewed() {
   const { user } = useAuth()
+  const [recent, setRecent] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  // Per-user key; guest guna key sementara yang tak kekal
-  // (guest: key unik supaya useState tak campur, tapi kita tak simpan)
-  const storageKey = user ? `ce-recent-${user.uid}` : 'ce-recent-guest'
-
-  const [recent, setRecent] = useLocalStorage(storageKey, [])
-
-  function addRecent(item, vendor) {
-    // Guest: jangan simpan — hanya rekod dalam memori (state sahaja)
-    if (!user) return
-
-    const entry = {
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      vendorId: vendor.id,
-      vendorName: vendor.name,
+  useEffect(() => {
+    // Kalau guest (tak login), kosongkan je
+    if (!user) {
+      setRecent([])
+      setLoading(false)
+      return
     }
-    setRecent((prev) => {
-      const filtered = prev.filter((r) => r.id !== item.id)
-      return [entry, ...filtered].slice(0, MAX_ITEMS)
-    })
+
+    setLoading(true)
+    const unsubscribe = subscribeToRecent(
+      user.uid,
+      (data) => {
+        setRecent(data)
+        setLoading(false)
+      },
+      (err) => {
+        console.error(err)
+        setLoading(false)
+      }
+    )
+    return unsubscribe
+  }, [user])
+
+  // Fungsi ni dipanggil dari VendorPage bila item diklik
+  async function addRecent(item, vendor) {
+    if (!user) return // Guest tak boleh simpan
+    try {
+      await addRecentToFirestore(user.uid, item, vendor)
+    } catch (err) {
+      console.error('Failed to add recent:', err)
+    }
   }
 
-  function clearRecent() {
-    setRecent([])
+  async function clearRecent() {
+    if (!user) return
+    try {
+      // Kita set items kepada array kosong dalam Firestore
+      const { doc, setDoc } = await import('firebase/firestore') // Dynamic import
+      const { db } = await import('../firebase.js')
+      await setDoc(doc(db, 'recent', user.uid), { items: [] })
+    } catch (err) {
+      console.error('Failed to clear recent:', err)
+    }
   }
 
   return { recent, addRecent, clearRecent }

@@ -1,5 +1,11 @@
 function MenuItemCard({ item, onAdd }) {
   const soldOut = item.available === false;
+
+  {item.photoUrl ? (
+  <img className="photo" src={item.photoUrl} alt={item.name} />
+) : (
+  <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
+)}
   return (
     <article className="card menu-card">
       <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
