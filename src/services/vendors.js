@@ -5,6 +5,7 @@ import {
   query, where,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import {addToRecent} from './features.js'
 
 export function subscribeToVendors(onData, onError) {
   const q = query(collection(db, 'vendors'), where('approved', '==', true))
@@ -106,7 +107,6 @@ export async function addRecentToFirestore(uid, item, vendor) {
     vendorId: vendor.id, vendorName: vendor.name,
   }
   const snap = await getDoc(ref)
-  let items = snap.exists() ? (snap.data().items || []) : []
-  items = [entry, ...items.filter((i) => i.id !== item.id)].slice(0, 5)
+  const items = addToRecent(snap.exists() ? snap.data().items || [] : [], entry)
   await setDoc(ref, { items }, { merge: true })
 }
