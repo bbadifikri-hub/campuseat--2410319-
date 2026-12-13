@@ -36,7 +36,7 @@ export function Header() {
         {/* TODO 2: tunjuk link dashboard/admin/become-vendor ikut role */}
         {role === 'vendor' && <NavLink to="/dashboard">Dashboard</NavLink>}
         {role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
-        {role === 'user' && <NavLink to="/become-vendor">Become Vendor</NavLink>}
+        {role === 'student' && <NavLink to="/become-vendor">Become Vendor</NavLink>}
       </nav>
     </header>
   )

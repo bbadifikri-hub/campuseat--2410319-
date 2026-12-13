@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState , useMemo, useCallback, useRef} from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useVendor} from '../hooks/useVendor.js'
 import { useCart } from '../hooks/useCart.js'
@@ -11,34 +11,51 @@ export default function VendorPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { vendor, menu, loading, error } = useVendor(id)
+  const vendorRef = useRef(vendor) // Simpan vendor dalam ref supaya tak hilang bila vendor berubah
+  vendorRef.current = vendor
   const { addToCart } = useCart()
   const { addRecent } = useRecentlyViewed()
 
   const [searchTerm, setSearchTerm] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
 
+  const handleAdd = useCallback((item)=>{
+    const v = vendorRef.current
+    if(!v) return
+    addToCart({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      qty: 1,
+      vendorId: v.id,
+      vendorName: v.name,
+      vendorOwnerUid: v.ownerUid, // TAMBAH lab 7
+    })
+  }, [addToCart])
+
+  const handleViewItem = useCallback((item)=>{
+    if(!vendor) return
+    addRecent(item, vendor)
+  }, [addRecent, vendor])
+
+  const filteredMenu = useMemo(() => {
+    return menu.filter((item) => {
+      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase())
+      const matchesCategory = activeCategory === 'All' || item.category === activeCategory
+      return matchesSearch && matchesCategory
+    })
+  }, [menu, searchTerm, activeCategory])
+
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
-
 
   if (!vendor) {
     return (
       <div className="card error">
-        <p>Vendor tidak dijumpai!</p>
+        <p> Tak jumpa vendor ke? </p>
         <button className="btn" onClick={() => navigate('/')}>Kembali ke Utama</button>
       </div>
     )
-  }
-
-  const filteredMenu = menu.filter((item) => {
-    const matchSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchCategory = activeCategory === 'All' || item.category === activeCategory
-    return matchSearch && matchCategory
-  })
-
-  function handleViewItem(item) {
-    // Rekod item yang dilihat (untuk Recently Viewed)
-    addRecent(item, vendor)
   }
 
   return (
@@ -71,7 +88,7 @@ export default function VendorPage() {
         <div className="vendors-grid">
           {filteredMenu.map((item) => (
             <div key={item.id} onClick={() => handleViewItem(item)}>
-              <MenuItemCard
+             {/* <MenuItemCard
                 item={item}
                 onAdd={() =>
                   addToCart({
@@ -84,7 +101,8 @@ export default function VendorPage() {
                     vendorOwnerUid: vendor.ownerUid, // TAMBAH lab 7
                   })
                 }
-              />
+              />*/}
+              <MenuItemCard item={item} onAdd={handleAdd} />
             </div>
           ))}
         </div>

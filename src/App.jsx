@@ -1,20 +1,23 @@
 import { BrowserRouter, Routes, Route } from 'react-router'
 import { CartProvider } from './context/CartProvider.jsx'
 import { Layout } from './components/Layout.jsx'
+import { AuthProvider } from './context/AuthProvider.jsx'
 import HomePage from './pages/HomePage.jsx'
 import VendorPage from './pages/VendorPage.jsx'
 import CartPage from './pages/CartPage.jsx'
 import OrdersPage from './pages/OrdersPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-import { AuthProvider } from './context/AuthProvider.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
-import SeedPage from './pages/SeedPage.jsx'
 import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
-import DashboardPage from './pages/DashboardPage.jsx'
-import AdminPage from './pages/AdminPage.jsx'
+import {lazy} from 'react'
+
+//Muat turun bila route ini bukak
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'))
+const SeedPage = lazy(() => import('./pages/SeedPage.jsx'))
 
 export default function App() {
   return (

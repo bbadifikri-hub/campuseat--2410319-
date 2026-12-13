@@ -5,7 +5,7 @@ import {
   query, where,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
-import {addToRecent} from './features.js'
+import {addToRecent} from '../features.js'
 
 export function subscribeToVendors(onData, onError) {
   const q = query(collection(db, 'vendors'), where('approved', '==', true))

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState,useCallback } from 'react'
 import { subscribeToRecent, addRecentToFirestore } from '../services/vendors.js'
 import { useAuth } from './useAuth.js'
 
@@ -30,7 +30,7 @@ export function useRecentlyViewed() {
     return unsubscribe
   }, [user])
 
-  // Fungsi ni dipanggil dari VendorPage bila item diklik
+  {/* Fungsi ni dipanggil dari VendorPage bila item diklik
   async function addRecent(item, vendor) {
     if (!user) return // Guest tak boleh simpan
     try {
@@ -39,18 +39,31 @@ export function useRecentlyViewed() {
       console.error('Failed to add recent:', err)
     }
   }
+*/}
 
-  async function clearRecent() {
-    if (!user) return
-    try {
-      // Kita set items kepada array kosong dalam Firestore
-      const { doc, setDoc } = await import('firebase/firestore') // Dynamic import
-      const { db } = await import('../firebase.js')
-      await setDoc(doc(db, 'recent', user.uid), { items: [] })
-    } catch (err) {
-      console.error('Failed to clear recent:', err)
-    }
+// addRecent guna useCallback
+
+const addRecent = useCallback(async (item, vendor) => {
+  if (!user) return // Guest tak boleh simpan
+  try {
+    await addRecentToFirestore(user.uid, item, vendor)
+  } catch (err) {
+    console.error('Failed to add recent:', err)
   }
+}, [user])
+
+
+// clearRecent guna useCallback
+
+const clearRecent = useCallback(async () => {
+  if (!user) return // Guest tak boleh simpan
+  try {
+    const { db } = await import('../firebase.js')
+    await setDoc(doc(db, 'recent', user.uid), { items: [] })
+  } catch (err) {
+    console.error('Failed to clear recent:', err)
+  }
+}, [user])
 
   return { recent, addRecent, clearRecent }
 }
