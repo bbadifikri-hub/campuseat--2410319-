@@ -59,6 +59,7 @@ export function AuthProvider({ children }) {
   async function register(name, email, password) {
     const credential = await createUserWithEmailAndPassword(auth, email, password)
     await updateProfile(credential.user, { displayName: name })
+    await ensureUserProfile(credential.user, name)
     setUser({ ...credential.user, displayName: name })
   }
 

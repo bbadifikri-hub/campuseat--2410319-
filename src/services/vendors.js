@@ -110,3 +110,6 @@ export async function addRecentToFirestore(uid, item, vendor) {
   const items = addToRecent(snap.exists() ? snap.data().items || [] : [], entry)
   await setDoc(ref, { items }, { merge: true })
 }
+
+export const clearRecentInFirestore = (uid) =>
+  setDoc(doc(db, 'recent', uid), { items: [] })

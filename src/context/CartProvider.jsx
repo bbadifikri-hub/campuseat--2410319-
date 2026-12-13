@@ -16,9 +16,11 @@ export function CartProvider({ children }) {
   }, [setCart])
 
   const changeQty = useCallback((id, qty) => {
-    setCart((prev) => {
-      qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i))
-    })
+    setCart((prev) =>
+      qty <= 0
+        ? prev.filter((i) => i.id !== id)
+        : prev.map((i) => (i.id === id ? { ...i, qty } : i))
+    )
   }, [setCart])
 
   const removeFromCart = useCallback((id) => {

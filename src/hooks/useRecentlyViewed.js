@@ -1,5 +1,5 @@
 import { useEffect, useState,useCallback } from 'react'
-import { subscribeToRecent, addRecentToFirestore } from '../services/vendors.js'
+import { subscribeToRecent, addRecentToFirestore, clearRecentInFirestore } from '../services/vendors.js'
 import { useAuth } from './useAuth.js'
 
 export function useRecentlyViewed() {
@@ -58,8 +58,7 @@ const addRecent = useCallback(async (item, vendor) => {
 const clearRecent = useCallback(async () => {
   if (!user) return // Guest tak boleh simpan
   try {
-    const { db } = await import('../firebase.js')
-    await setDoc(doc(db, 'recent', user.uid), { items: [] })
+    await clearRecentInFirestore(user.uid)
   } catch (err) {
     console.error('Failed to clear recent:', err)
   }
